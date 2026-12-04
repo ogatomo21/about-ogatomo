@@ -189,7 +189,8 @@ function applyLanguageCore(locale, { updateUrl = true } = {}) {
 
   // Cloudflare Pages exposes clean, extensionless public URLs.
   const path =
-    pageKind === "terms" ? "/terms" : pageKind === "privacy" ? "/privacy-policy" :
+    pageKind === "terms" || pageKind === "privacy"
+      ? (pageKind === "terms" ? "/terms" : "/privacy-policy") + (locale === "en" ? ".en" : "") :
     pageKind === "works"
       ? `/works.${locale}`
       : pageKind === "404"
@@ -211,6 +212,9 @@ function applyLanguageCore(locale, { updateUrl = true } = {}) {
   });
   document.querySelectorAll('[data-page-link="works"]').forEach((el) => {
     el.setAttribute("href", `/works.${locale}`);
+  });
+  document.querySelectorAll("[data-policy-link]").forEach((el) => {
+    el.setAttribute("href", "/" + el.dataset.policyLink + (locale === "en" ? ".en" : ""));
   });
   const homeLink = document.querySelector("[data-home-link]");
   if (homeLink) homeLink.setAttribute("href", `/index.${locale}`);
@@ -277,9 +281,7 @@ export function initLangMenu({ afterApply } = {}) {
     document.body?.getAttribute("data-locale") ||
     document.documentElement.lang ||
     "ja";
-  const initial = ["/terms", "/privacy-policy"].includes(location.pathname)
-    ? getStoredLang() || pageLang
-    : location.pathname === "/"
+  const initial = location.pathname === "/"
     ? getStoredLang() || ((navigator.language || navigator.userLanguage || "ja").toLowerCase().startsWith("ja") ? "ja" : "en")
     : LANG_OPTS.includes(pageLang) ? pageLang : "ja";
 

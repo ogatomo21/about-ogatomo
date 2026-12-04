@@ -37,6 +37,8 @@ const SITE = "https://ogtm.dev";
 
 const GENERATED_HTML = [
   "terms.html",
+  "terms.en.html",
+  "privacy-policy.en.html",
   "privacy-policy.html",
   "index.html",
   "index.ja.html",
@@ -66,13 +68,14 @@ function applyDict(template, dict, locale, page = "index", person = null) {
   const flat = flatten(dict);
 
   const publicBase =
-    ["terms", "privacy-policy"].includes(page) ? page : page === "root" ? "" : page === "works" ? `works.${locale}` : page === "404" ? `404.${locale}` : `index.${locale}`;
+    ["terms", "privacy-policy"].includes(page) ? page + (locale === "en" ? ".en" : "") : page === "root" ? "" : page === "works" ? `works.${locale}` : page === "404" ? `404.${locale}` : `index.${locale}`;
   const pathJa =
     page === "works" ? "works.ja" : page === "404" ? "404.ja" : "index.ja";
   const pathEn =
     page === "works" ? "works.en" : page === "404" ? "404.en" : "index.en";
 
   flat["page.policy"] = page === "privacy-policy" ? "privacy" : page;
+  flat["page.policySuffix"] = locale === "en" ? ".en" : "";
   flat["page.locale"] = locale;
   flat["page.htmlLang"] = dict.htmlLang || locale;
   flat["page.ogLocale"] = dict.locale || locale;
@@ -198,13 +201,17 @@ function runInject(opts = {}) {
   let anyChanged = writeIfChanged(path.join(OUT, "content.json"), JSON.stringify(projectData));
   for (const name of ["terms.html", "privacy-policy.html"]) {
     const page = name.slice(0, -5);
-    const dict = readDict("ja");
-    dict.policy = dict[page === "terms" ? "terms" : "privacy"];
+
     const template = fs.readFileSync(path.join(SRC, "policy.html"), "utf8");
     const content = fs.readFileSync(path.join(SRC, name), "utf8");
-    const html = applyDict(injectMarkers(template, { policy: content }), dict, "ja", page);
-    assertResolved(html, name);
-    anyChanged = writeIfChanged(path.join(OUT, name), html) || anyChanged;
+    for (const locale of LOCALES) {
+      const dict = readDict(locale);
+      dict.policy = dict[page === "terms" ? "terms" : "privacy"];
+      const filename = locale === "en" ? page + ".en.html" : name;
+      const html = applyDict(injectMarkers(template, { policy: content }), dict, locale, page);
+      assertResolved(html, filename);
+      anyChanged = writeIfChanged(path.join(OUT, filename), html) || anyChanged;
+    }
   }
   let default404Page = "";
   let defaultIndexPage = "";

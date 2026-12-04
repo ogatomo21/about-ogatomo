@@ -101,8 +101,8 @@
   <footer class="bg-tertiary px-4 py-10 text-center text-sm text-secondary">
     <p class="mb-4 font-medium text-text">&copy; <span id="copyright-year">2026</span> Tomoya Ogawa</p>
     <ul class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-      <li><a class="hover:text-primary hover:underline" href="/terms" data-i18n="footer.terms">{{footer.terms}}</a></li>
-      <li><a class="hover:text-primary hover:underline" href="/privacy-policy" data-i18n="footer.privacy">{{footer.privacy}}</a></li>
+      <li><a class="hover:text-primary hover:underline" href="/terms{{{page.policySuffix}}}" data-policy-link="terms" data-i18n="footer.terms">{{footer.terms}}</a></li>
+      <li><a class="hover:text-primary hover:underline" href="/privacy-policy{{{page.policySuffix}}}" data-policy-link="privacy-policy" data-i18n="footer.privacy">{{footer.privacy}}</a></li>
       <li><a class="hover:text-primary hover:underline" href="https://github.com/ogatomo21/about-ogatomo" data-i18n="footer.github">{{footer.github}}</a></li>
     </ul>
   </footer>
