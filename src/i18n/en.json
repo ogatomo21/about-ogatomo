@@ -107,6 +107,7 @@
         "detail": "Read more →",
         "kind": {
             "award": "Award",
+            "achievement": "Achievement",
             "qualification": "Cert",
             "media": "Media",
             "event": "Event"

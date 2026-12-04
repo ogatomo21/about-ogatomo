@@ -29,7 +29,7 @@ export async function generateReservedRoutes(dist) {
   const files = fs.readdirSync(dist, { recursive: true }).filter(file => fs.statSync(path.join(dist, file)).isFile()).map(file => file.replaceAll("\\", "/"));
   const manifest = reservedRoutes(files);
   fs.writeFileSync(path.join(dist, "reserved-routes.json"), JSON.stringify(manifest));
-  fs.writeFileSync(path.join(dist, "_routes.json"), JSON.stringify({ version: 1, include: ["/*"], exclude: ["/assets/*", "/images/*", "/favicon.ico", "/reserved-routes.json", "/robots.txt", "/sitemap.xml"] }));
+  fs.writeFileSync(path.join(dist, "_routes.json"), JSON.stringify({ version: 1, include: ["/*"], exclude: ["/assets/*", "/images/*", "/link-icons/*", "/favicon.ico", "/reserved-routes.json", "/robots.txt", "/sitemap.xml"] }));
   // Cloudflare Pages must check the live database before publishing any new route.
   if (process.env.CF_PAGES === "1" || process.env.CHECK_LIVE_ROUTES === "1") {
     const { CF_ACCOUNT_ID, LINKS_DATABASE_ID, CF_D1_READ_TOKEN } = process.env;

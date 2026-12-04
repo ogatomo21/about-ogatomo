@@ -1,9 +1,22 @@
+import { needsWhiteIconBackground } from "../lib/icon-contrast.js";
 import "../css/main.css";
 import { getCurrentLang, getDict, initLangMenu } from "./i18n-runtime.js";
 
 const THEME_KEY = "about-ogatomo-theme";
 const THEME_OPTS = ["system", "light", "dark"];
 const THEME_INDEX = { system: 0, light: 1, dark: 2 };
+
+function checkLinkIcon(icon) {
+  if (!icon.naturalWidth || new URL(icon.currentSrc).origin !== location.origin) return;
+  const cardColor = getComputedStyle(icon).getPropertyValue("--c-surface").trim().split(/\s+/).map(Number);
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 20;
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  context.drawImage(icon, 0, 0, canvas.width, canvas.height);
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+  icon.classList.toggle("link-icon--backed", needsWhiteIconBackground(pixels, cardColor));
+}
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -44,6 +57,7 @@ function applyThemeCore(theme) {
   const dark = resolveDark(mode);
   document.documentElement.classList.toggle("dark", dark);
   document.documentElement.dataset.theme = mode;
+  if (dark) document.querySelectorAll(".link-icon--auto").forEach(checkLinkIcon);
   try {
     localStorage.setItem(THEME_KEY, mode);
   } catch {
@@ -531,15 +545,35 @@ function initYear() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("links-list")?.addEventListener("load", ({ target }) => {
+    if (target.matches(".link-icon--auto") && document.documentElement.classList.contains("dark")) checkLinkIcon(target);
+  }, true);
   initTheme();
   initYear();
   initSiteHeader();
   initScrollToAbout();
-  // Language: client-side switch (no full reload). Re-init sliders after content swap.
-  initLangMenu({
-    afterApply: () => {
-      initCardSliders();
-    },
+  const cardText = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) {
+      const style = getComputedStyle(target);
+      const lineHeight = Number.parseFloat(style.lineHeight);
+      if (target.classList.contains("media-card__desc")) {
+        // Measure the flex space before clamping so the last line can show an ellipsis.
+        const lines = Math.max(1, Math.floor((contentRect.height + 0.02) / lineHeight));
+        target.style.setProperty("--media-card-desc-lines", String(lines));
+      }
+      const visibleHeight = Math.min(contentRect.height, Number(style.webkitLineClamp) * lineHeight);
+      if (target.scrollHeight - visibleHeight > lineHeight / 2) {
+        target.title = target.textContent.trim();
+      } else {
+        target.removeAttribute("title");
+      }
+    }
   });
-  initCardSliders();
+  const refreshCards = () => {
+    cardText.disconnect();
+    document.querySelectorAll(".media-card__title, .media-card__desc").forEach((text) => cardText.observe(text));
+    initCardSliders();
+  };
+  initLangMenu({ afterApply: refreshCards });
+  refreshCards();
 });

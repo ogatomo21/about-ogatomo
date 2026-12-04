@@ -1,0 +1,100 @@
+- type: Extension
+  date: "202511"
+  url: https://github.com/ogatomo21/smash
+  title:
+    ja: 簡易スマートホームダッシュボード SMASH
+    en: Simple Smart Home Dashboard SMASH
+  description:
+    ja: 温湿度・エアコン・照明・スマートロックを管理できる家庭向けの簡易ダッシュボード
+    en: Simple smart home dashboard for managing temperature, air conditioning, lighting, and smart
+      locks.
+
+- type: Extension
+  date: "202502"
+  url: https://chromewebstore.google.com/detail/piokkhdkhkjaakodpogbanagngdlonni
+  title:
+    ja: モバイルICOCA 利用履歴CSV出力拡張機能
+    en: Mobile ICOCA usage history CSV exporter
+  description:
+    ja: モバイルICOCAの会員サイトで利用履歴をCSVとして書き出します。経費精算などに便利です。
+    en: Exports usage history as CSV from the Mobile ICOCA member site — handy for expense reports.
+
+- type: Application
+  date: "202501"
+  url: https://gh.ogtm.dev/nominote/
+  title:
+    ja: のみノート
+    en: NomiNote
+  description:
+    ja: ブラウザ上で簡単に飲酒量を記録できるアプリ。ビール換算などで記録できます。
+    en: A browser app to log alcohol intake easily, including beer-equivalent conversion.
+
+- type: Application
+  date: "202410"
+  url: https://gh.ogtm.dev/renchinCalc/
+  title:
+    ja: レンチン電卓
+    en: Microwave time converter
+  description:
+    ja: 電子レンジのワット数と時間を相互変換できるアプリです。
+    en: Converts microwave wattage and cooking time both ways.
+
+- type: Extension
+  date: "202410"
+  url: https://chromewebstore.google.com/detail/gdhfhknfgenpkmjmgjdhpnbbabnlgdci
+  title:
+    ja: 直zon
+    en: ChokuZon
+  description:
+    ja: Amazon.co.jpの商品検索ページで、表示する商品を出荷元・販売元がAmazon.co.jpのものだけに絞り込めるChrome拡張機能です。
+    en: Chrome extension that filters Amazon.co.jp search results to items shipped and sold by
+      Amazon.co.jp.
+
+- type: Library
+  date: "202410"
+  url: https://pypi.org/project/WakAPI/
+  title:
+    ja: WakAPI
+    en: WakAPI
+  description:
+    ja: PythonからWakaTimeのAPIを叩けるライブラリ。PyPIに公開済み。
+    en: Python library for the WakaTime API, published on PyPI.
+
+- type: Application
+  date: "202402"
+  url: https://github.com/ogatomo21/tomoyansblog-android
+  title:
+    ja: Tomoyan's Blog for Android
+    en: Tomoyan's Blog for Android
+  description:
+    ja: AndroidでTomoyan's Blogを開くだけのショートカットのようなアプリ。Android 4.1でも動作。
+    en: A simple Android shortcut app that opens Tomoyan's Blog. Works on Android 4.1+.
+
+- type: Application
+  date: "202309"
+  url: https://github.com/ogatomo21/iepay
+  image: iepay.png
+  title:
+    ja: いえPay
+    en: IePay
+  description:
+    ja: |-
+      QRコードを用いた家庭・SOHO向けの簡易決済システム。PHPを活用しDBを使わない設計でインストールしやすくしました。
+      Tech Kids Grand Prix 2023 総合優勝作品。
+    en: >-
+      A simple QR-code payment system for homes and SOHOs. Built with PHP without a database for
+      easy install.
+
+      Grand Prize winner at Tech Kids Grand Prix 2023.
+
+- type: Application
+  date: "202209"
+  url: https://github.com/ogatomo21/python-gui-school
+  image: tkgp2022.png
+  title:
+    ja: Pythonで外出管理App
+    en: Outing Tracker App in Python
+  description:
+    ja: 外出・帰宅時にボタンを押すことで保護者などへLINEまたはLINEグループに通知します。送信時に外出先を選択して通知することもできます。
+    en: Notifies parents on LINE (or a LINE group) when you leave or come home. You can also pick a
+      destination when sending.

@@ -1,11 +1,8 @@
-/**
- * Validate the JSON data and locale dictionaries used by the static build.
- * This intentionally has no third-party dependency so it also runs in CI
- * before Vite starts.
- */
+/** Validate the YAML content and JSON dictionaries used by the static build. */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse as parseYaml } from "yaml";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIR, "..");
@@ -13,7 +10,7 @@ const DATA_DIR = path.join(ROOT, "src", "data");
 const I18N_DIR = path.join(ROOT, "src", "i18n");
 const LOCALES = ["ja", "en"];
 const WORK_TYPES = new Set(["Application", "Extension", "Website", "Library"]);
-const EVENT_KINDS = new Set(["award", "qualification", "media", "event"]);
+const EVENT_KINDS = new Set(["award", "achievement", "qualification", "media", "event"]);
 
 function readJson(filePath) {
   try {
@@ -105,7 +102,7 @@ function validateImage(value, field, errors) {
 
 function validateWorks(works, errors) {
   if (!Array.isArray(works)) {
-    errors.push("works.json: expected an array");
+    errors.push("works.yaml: expected a list");
     return;
   }
   works.forEach((item, index) => {
@@ -127,7 +124,7 @@ function validateWorks(works, errors) {
 
 function validateEvents(events, errors) {
   if (!Array.isArray(events)) {
-    errors.push("events.json: expected an array");
+    errors.push("events.yaml: expected a list");
     return;
   }
   events.forEach((item, index) => {
@@ -149,7 +146,7 @@ function validateEvents(events, errors) {
 
 function validateCareer(career, errors) {
   if (!Array.isArray(career)) {
-    errors.push("career.json: expected an array");
+    errors.push("career.yaml: expected a list");
     return;
   }
   career.forEach((item, index) => {
@@ -169,7 +166,7 @@ function validateCareer(career, errors) {
 
 function validateLinks(links, errors) {
   if (!Array.isArray(links)) {
-    errors.push("links.json: expected an array");
+    errors.push("links.yaml: expected a list");
     return;
   }
   links.forEach((item, index) => {
@@ -180,12 +177,20 @@ function validateLinks(links, errors) {
     }
     validateLocalized(item.title, `${field}.title`, errors);
     validateRequiredUrl(item.url, `${field}.url`, errors);
+    for (const key of ["icon", "darkIcon"]) {
+      const icon = item[key];
+      if (typeof icon === "string" && icon.startsWith("/images/")) {
+        validateImage(icon, `${field}.${key}`, errors);
+      } else {
+        validateOptionalUrl(icon, `${field}.${key}`, errors);
+      }
+    }
   });
 }
 
 function validateSkills(skills, errors) {
   if (!Array.isArray(skills)) {
-    errors.push("skills.json: expected an array");
+    errors.push("skills.yaml: expected a list");
     return;
   }
   skills.forEach((group, index) => {
@@ -236,7 +241,7 @@ function validateDictionaries(dictionaries, errors) {
 
 function validatePerson(person, errors) {
   if (!isObject(person)) {
-    errors.push("person.json: expected an object");
+    errors.push("person.yaml: expected a mapping");
     return;
   }
   for (const key of ["@context", "@type", "birthDate", "url"]) {
@@ -257,17 +262,15 @@ function validatePerson(person, errors) {
 }
 
 export function validateProjectData() {
-  const files = {
-    works: "works.json",
-    links: "links.json",
-    skills: "skills.json",
-    career: "career.json",
-    events: "events.json",
-    person: "person.json",
-  };
-  const data = Object.fromEntries(
-    Object.entries(files).map(([key, file]) => [key, readJson(path.join(DATA_DIR, file))])
-  );
+  const data = {};
+  for (const key of ["works", "links", "skills", "career", "events", "person"]) {
+    const file = path.join(DATA_DIR, `${key}.yaml`);
+    try {
+      data[key] = parseYaml(fs.readFileSync(file, "utf8"), { stringKeys: true });
+    } catch (error) {
+      throw new Error(`Invalid YAML: ${path.relative(ROOT, file)} (${error.message})`);
+    }
+  }
   const dictionaries = Object.fromEntries(
     LOCALES.map((locale) => [locale, readJson(path.join(I18N_DIR, `${locale}.json`))])
   );

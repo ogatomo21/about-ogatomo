@@ -39,7 +39,7 @@
       } catch (e) {}
     })();
   </script>
-  <!-- Person JSON-LD: single source src/data/person.json (inject + lang switch) -->
+  <!-- Person JSON-LD: single source src/data/person.yaml (inject + lang switch) -->
   <script type="application/ld+json" id="json-ld-person">{{{page.jsonLd}}}</script>
 </head>
 <body class="min-h-screen bg-page text-text" data-locale="{{page.locale}}">
@@ -189,7 +189,7 @@
         </div>
       </div>
 
-      <div class="hero-more pointer-events-none absolute inset-x-0 bottom-0 flex justify-center">
+      <div class="hero-more pointer-events-none flex justify-center">
         <a
           href="#about"
           id="scroll-to-about"

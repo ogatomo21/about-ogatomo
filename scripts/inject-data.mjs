@@ -1,5 +1,5 @@
 /**
- * Build-time: i18n dictionaries + JSON data → localized HTML (Vite MPA entries).
+ * Build-time: i18n dictionaries + YAML data → localized HTML.
  * Output (gitignored, not source):
  *   .tmp/index.ja.html, .tmp/index.en.html, .tmp/index.html (default home)
  *   .tmp/404.ja.html, .tmp/404.en.html, .tmp/404.html
@@ -57,7 +57,7 @@ function readDict(locale) {
 /**
  * Replace {{dot.path}} placeholders.
  * @param {"index"|"root"|"works"|"404"} page
- * @param {object|null} person - src/data/person.json (for JSON-LD on index)
+ * @param {object|null} person - src/data/person.yaml (for JSON-LD on index)
  */
 function applyDict(template, dict, locale, page = "index", person = null) {
   let html = template;
@@ -139,7 +139,7 @@ function injectMarkers(template, replacements) {
 function getWatchFiles() {
   const dataFiles = fs
     .readdirSync(DATA)
-    .filter((name) => name.endsWith(".json"))
+    .filter((name) => name.endsWith(".yaml"))
     .map((name) => path.join(DATA, name));
   const i18nFiles = fs
     .readdirSync(I18N)
@@ -172,10 +172,14 @@ function assertResolved(html, label) {
 }
 
 function runInject(opts = {}) {
-  const { forceLog = false } = opts;
+  const { forceLog = false, linkIcons = {} } = opts;
   fs.mkdirSync(OUT, { recursive: true });
 
   const projectData = validateProjectData();
+  projectData.links = projectData.links.map((item) => {
+    const host = new URL(item.url).hostname;
+    return linkIcons[host] ? { ...item, icon: linkIcons[host] } : item;
+  });
 
   const { works, links, skills, career, events, person } = projectData;
   const worksAll = sortByDateDesc(works);
@@ -185,7 +189,7 @@ function runInject(opts = {}) {
   const worksSrc = fs.readFileSync(path.join(SRC, "works.html"), "utf8");
   const notFoundSrc = fs.readFileSync(path.join(SRC, "404.html"), "utf8");
 
-  let anyChanged = false;
+  let anyChanged = writeIfChanged(path.join(OUT, "content.json"), JSON.stringify(projectData));
   let default404Page = "";
   let defaultIndexPage = "";
   const counts = [];
@@ -241,7 +245,7 @@ function runInject(opts = {}) {
   if (anyChanged || forceLog) {
     console.log(
       anyChanged
-        ? "[inject-data] wrote .tmp/index.*, works.*, 404.*"
+        ? "[inject-data] wrote HTML and content data to .tmp/"
         : "[inject-data] .tmp up to date"
     );
     console.log(

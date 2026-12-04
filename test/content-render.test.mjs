@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   formatTimelineDate,
   personJsonLdString,
+  renderLinks,
   renderEvents,
   renderTimeline,
   renderWorks,
@@ -17,16 +18,8 @@ import { validateProjectData } from "../scripts/validate-data.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
-const works = readJson("src/data/works.json");
-const events = readJson("src/data/events.json");
-const person = readJson("src/data/person.json");
+const { works, person } = validateProjectData();
 const dictEn = readJson("src/i18n/en.json");
-
-test("project data passes the build validator", () => {
-  const data = validateProjectData();
-  assert.equal(data.works.length, works.length);
-  assert.equal(data.events.length, events.length);
-});
 
 test("works are sorted newest first and use truthful picture candidates", () => {
   const sorted = sortByDateDesc(works);
@@ -51,8 +44,24 @@ test("timeline and event dates include machine-readable datetime values", () => 
   );
   assert.ok(timeline.indexOf('datetime="2025-12"') < timeline.indexOf('datetime="2024-01"'));
 
-  const eventHtml = renderEvents(events.slice(0, 1), "en", dictEn);
+  const eventHtml = renderEvents([{ date: "2026-02", title: "Sample event", kind: "event" }], "en", dictEn);
   assert.match(eventHtml, /datetime="2026-02"/);
+});
+
+test("achievement events have a localized badge", () => {
+  const event = { date: "2026-02", title: "Milestone", kind: "achievement" };
+  for (const [locale, label] of [["ja", "実績"], ["en", "Achievement"]]) {
+    const dict = readJson(`src/i18n/${locale}.json`);
+    assert.match(renderEvents([event], locale, dict), new RegExp(`bg-tertiary text-secondary">${label}</span>`));
+  }
+});
+
+test("link cards show decorative icons only when provided", () => {
+  const html = renderLinks([{ title: "GitHub", url: "https://github.com/ogatomo21?tab=repositories" }], "en");
+  assert.ok(html.includes('href="https://github.com/ogatomo21?tab=repositories"'));
+  assert.doesNotMatch(html, /<img\b/);
+  const withIcon = renderLinks([{ title: "Example", url: "https://example.org/", icon: "/link-icons/example.org.ico" }], "en");
+  assert.ok(withIcon.includes('src="/link-icons/example.org.ico"'));
 });
 
 test("works grid preserves links inside list items in both languages", () => {

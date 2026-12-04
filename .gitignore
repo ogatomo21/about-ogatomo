@@ -12,3 +12,4 @@ backups/
 .wrangler/
 .dev.vars*
 .env*
+/public/images/link-icons/

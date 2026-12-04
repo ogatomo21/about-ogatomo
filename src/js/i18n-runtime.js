@@ -4,12 +4,7 @@
  */
 import dictJa from "../i18n/ja.json";
 import dictEn from "../i18n/en.json";
-import works from "../data/works.json";
-import links from "../data/links.json";
-import skills from "../data/skills.json";
-import career from "../data/career.json";
-import events from "../data/events.json";
-import person from "../data/person.json";
+import { works, links, skills, career, events, person } from "../../.tmp/content.json";
 import {
   renderWorks,
   renderWorksList,
@@ -195,7 +190,7 @@ function applyLanguageCore(locale, { updateUrl = true } = {}) {
   setMeta('link[rel="canonical"]', "href", canonical);
   setMeta('meta[property="og:url"]', "content", canonical);
 
-  // Person JSON-LD (src/data/person.json — same builder as inject)
+  // Person JSON-LD (same builder as inject)
   const ldEl = document.getElementById("json-ld-person");
   if (ldEl) {
     ldEl.textContent = personJsonLdString(person, locale, canonical);

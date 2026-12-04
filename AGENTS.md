@@ -23,12 +23,12 @@
 ## 2. アーキテクチャ
 
 ```
-src/data/*.json  +  src/i18n/*.json  +  src/*.html   ← 編集する正
+src/data/*.yaml  +  src/i18n/*.json  +  src/*.html   ← 編集する正
 public/images/**/*.{png,jpg,jpeg,webp}               ← 画像ソースのみ（派生は書かない）
         │
         ▼
  scripts/optimize-images.mjs  →  .tmp/images/** に .webp / .avif + SHA-256 manifest
- scripts/inject-data.mjs      →  .tmp/*.html（マーカー埋め込み + i18n + JSON-LD）
+ scripts/inject-data.mjs      →  .tmp/*.html、.tmp/content.json
         │
         ▼
  Vite（public コピー + HTML を dist/.tmp 経由でビルド）
@@ -39,7 +39,7 @@ public/images/**/*.{png,jpg,jpeg,webp}               ← 画像ソースのみ�
 ```
 
 - **ルートの HTML は作らない。** 中間生成は `.tmp/` のみ（ソース `src/` と混同しない）。
-- **実行時 CMS/API fetch はしない。** Works 等はビルド成果物に静的 HTML として含まれる（言語切替用に辞書・data JSON はクライアント JS にもバンドル）。
+- **実行時 CMS/API fetch はしない。** HTML はビルド時に生成し、言語切替用には辞書と `.tmp/content.json` をクライアント JS に含める。
 - Tailwind **v3** を意図的に採用（v4 は iOS 16 以下で崩れやすい）。
 - **Webpack に戻さない。** バンドラは Vite のまま。
 
@@ -59,13 +59,13 @@ public/images/**/*.{png,jpg,jpeg,webp}               ← 画像ソースのみ�
 | コマンド | 内容 |
 |----------|------|
 | `npm run images` | `public/images` → `.tmp/images` にWebP/AVIF（SHA-256で変更分のみ、`--force`で全再生成） |
-| `npm run inject` | JSON → `.tmp/index.*.html` 等 |
+| `npm run inject` | YAML と翻訳辞書から HTML と言語切替用データを生成 |
 | `npm run build` | validate + images + inject + `vite build` → `dist/` + 成果物検査 |
 | `npm run ci` | `npm test` + `npm run build`（ローカル / GitHub Actions用） |
 | `npm run dev` | Vite（config hookでimages + inject） |
 | `npm run preview` | `dist/` をプレビュー |
 | `npm run test` | Node標準テスト |
-| `npm run validate` | JSON / i18n / 画像参照を検証 |
+| `npm run validate` | YAML / i18n / 画像参照を検証 |
 | `npm run clean` | `dist/` と `.tmp/` を削除 |
 
 画像生成はVite設定のconfig hookで一度だけ行い、`.tmp/image-manifest.json`のSHA-256と生成設定が一致する画像は再利用する。データ注入はVite設定読み込み前に一度だけ行う。ビルド後は`check-build.mjs`で成果物を検査する。
@@ -95,12 +95,12 @@ about-ogatomo/
 │   ├── lib/content-render.js  # inject とランタイム共有（カード描画・JSON-LD）
 │   ├── i18n/ja.json | en.json  # UI 文言のみ（JSON-LD の award 等は持たない）
 │   └── data/
-│       ├── person.json     # Person JSON-LD の正
-│       ├── works.json
-│       ├── links.json
-│       ├── skills.json
-│       ├── career.json
-│       └── events.json
+│       ├── person.yaml     # Person JSON-LD の正
+│       ├── works.yaml
+│       ├── links.yaml
+│       ├── skills.yaml
+│       ├── career.yaml
+│       └── events.yaml
 ├── public/
 │   ├── favicon.ico
 │   ├── robots.txt
@@ -161,11 +161,11 @@ about-ogatomo/
 
 ### 制作物・イベントのカード UI
 
-- **正方形**（`aspect-ratio: 1/1`）。上半分画像・下半分メタ + タイトル + 説明
+- 通常は正方形。幅768px未満の画面と、幅1024px未満のタッチ操作中心の画面では画像を16:9にし、カードの高さを本文に合わせる
 - クラス: `.media-card` / `.media-card__media` / `.media-card__body` 等（`content-render.js` が生成）
 - 見出し行は `.section-inner`（`max-w-content`）のまま。**カード列だけ**全幅（`.card-slider--wide` / `.works-card-grid`）
 - 見出し下の余白: `mb-10 sm:mb-12`
-- 説明テキスト: おおよそ **text-sm（0.875rem）+ leading-relaxed**。はみ出しは **line-clamp + ellipsis**。本文エリア下に padding
+- 広い画面では説明を行数で制限し、狭い画面ではタイトルと説明を全文表示する
 - スライダー（ホーム）: 幅に応じて見える枚数が増える。**最大おおよそ 5 列相当**の flex 基準
 - 制作物一覧グリッド: 1 → 2 → 3 → 4 → **最大 5 列**
 - 画像未設定時のフォールバック: **`/images/header.jpg`**（ヒーローと同アセット。旧 `noimage.webp` は使わない）
@@ -217,9 +217,9 @@ about-ogatomo/
 
 ---
 
-## 7. JSON スキーマ
+## 7. コンテンツの YAML スキーマ
 
-### person.json（Person JSON-LD の正・単一）
+### person.yaml（Person JSON-LD の正・単一）
 
 HTML に JSON-LD を直書きしない。`#json-ld-person` に inject / 言語切替で流し込む。  
 組み立て: `content-render.js` の `buildPersonJsonLd` / `personJsonLdString`（inject と `i18n-runtime` 共通）。
@@ -235,39 +235,45 @@ HTML に JSON-LD を直書きしない。`#json-ld-person` に inject / 言語�
 - `award`: `{ "ja": [...], "en": [...] }`
 - `mainEntityOfPage` はビルド時・言語切替時にページ canonical から付与
 
-### works.json
+### works.yaml
 
-```json
-{
-  "title": "string | { ja, en }",
-  "type": "Application | Extension | Website | Library",
-  "date": "YYYYMM",
-  "description": "string | { ja, en }",
-  "url": "https://...",
-  "image": "filename.jpg（任意 → public/images/works/）"
-}
+```yaml
+- title:
+    ja: 制作物名
+    en: Project name
+  type: Application
+  date: "202511"
+  description:
+    ja: 制作物の説明
+    en: Project description
+  url: https://example.com/
+  image: filename.jpg # 任意。public/images/works/ に置く
 ```
+
+`type` は `Application`、`Extension`、`Website`、`Library` のいずれか。日英共通のタイトル・説明は `title: 制作物名` のように文字列で書ける。数字だけの日付は引用符で囲む。
 
 ホーム表示件数: `WORKS_HOME_LIMIT = 10`（`content-render.js`）。
 
-### links.json / skills.json / career.json
+### links.yaml / skills.yaml / career.yaml
 
-従来どおり（skills はカテゴリ + items。旧 stack 統合済み）。
+リンクのファビコンは Vite のビルド時にリンク先のホスト名を使って取得する。取得した画像は `dist/link-icons/` に出力し、Git では管理しない。取得できなかったリンクはアイコンなしで表示する。
 
-### events.json
+各ファイルのリストに1件ずつ追加する。スキルには `category` と `items` を指定する。経歴でURLや説明がない場合はキーを省略できる。
 
-```json
-{
-  "date": "YYYY-MM",
-  "title": "string | { ja, en }",
-  "description": "string | { ja, en }",
-  "url": "https://... | null",
-  "kind": "award|qualification|media|event",
-  "image": "filename.jpg（任意 → public/images/works/。制作物と共有）"
-}
+### events.yaml
+
+```yaml
+- date: "2026-02"
+  title: イベント名
+  description:
+    ja: イベントの説明
+    en: Event description
+  kind: event
+  url: https://example.com/ # 任意
+  image: filename.jpg # 任意。制作物と同じ画像フォルダに置く
 ```
 
-`kind` は events のみ。`image` は **works フォルダのみ**（`events/` ディレクトリは使わない）。
+`kind` は `award`（受賞）、`achievement`（実績）、`qualification`（資格）、`media`（メディア）、`event`（イベント）のいずれか。`image` は `public/images/works/` に置く。
 
 ---
 
@@ -284,8 +290,9 @@ HTML に JSON-LD を直書きしない。`#json-ld-person` に inject / 言語�
 | 資格 | ITパスポート 2024/10 合格 |
 | 主な受賞 | TKGP2022 近畿決勝 / OSAKA キッズプロコン2023 総合優勝 / TKGP2023 総合優勝 |
 
-**矛盾チェック:** 自己紹介（i18n）・`person.json`・プロフィール表・events を同時に見る。  
-構造化データは **`person.json` のみ**が正。
+**矛盾チェック**では、自己紹介（i18n）、`person.yaml`、プロフィール表、イベントを同時に見る。
+
+構造化データは **`person.yaml` のみ**が正。
 
 ---
 
@@ -299,7 +306,7 @@ HTML に JSON-LD を直書きしない。`#json-ld-person` に inject / 言語�
 
 ### Cloudflare Pages
 
-- このサイトは静的 `dist/` をPagesで配信する。短縮リンクの解決だけPages Functionsで行い、常に静的応答を優先する。
+- このサイトは静的 `dist/` を Pages で配信する。Pages Functions で、静的ファイルに該当しない短縮リンクを解決する。
 - CF側ビルド: `npm test && npm run build` / 出力 `dist` / Node 20.9以上。`sharp` はビルド時のみ。
 - `public/_headers` でCSP等のセキュリティヘッダーとハッシュ付きassetsの長期キャッシュを管理する。
 - 公開URLはPagesのClean URLに合わせて拡張子なしとする。生成ファイル名の `.html` は維持する。
@@ -319,8 +326,8 @@ HTML に JSON-LD を直書きしない。`#json-ld-person` に inject / 言語�
 7. **SP メニューをフルスクリーン／第 2 ガラスに戻さない。** SP の `border-radius` 開閉アニメ禁止。  
 8. **画像派生を `public/` に書かない。** 解像度はソース差し替えで管理（ヒーロー専用の強制縮小を復活させない）。  
 9. **カード画像パスは `/images/…` 系**（Vite が assets に二重出力しないこと）。  
-10. **Person JSON-LD は `person.json` のみ。** HTML 直書き・i18n の `ldAward` 再導入禁止。  
-11. 制作物ホームは **最新 10 件**。カードは正方形メディアカードを維持。  
+10. **Person JSON-LD の編集元は `person.yaml`。** HTML 直書き・i18n の `ldAward` 再導入禁止。
+11. 制作物ホームは **最新 10 件**。カードの画面幅による切り替えは「制作物・イベントのカード UI」を参照する。
 12. **`public/CNAME` を追加しない**（Cloudflare Custom Domainで設定する）。
 13. **公開URLは拡張子なし**（`/index.ja`・`/works.ja` 等）。`.html` は生成ファイル名だけに使う。
 14. デプロイ先は **Cloudflare Pages**。明示的な移行指示なしにWorkers Static Assetsへ変更しない。
@@ -371,3 +378,7 @@ HTML に JSON-LD を直書きしない。`#json-ld-person` に inject / 言語�
 ## 2026-10-12 直下URLのトップページ表示
 
 直下URLはリダイレクトせずトップページを表示する。JavaScript無効時・OGP取得時は日本語。言語別URLはURLの言語を優先する。直下表示中のcanonical・og:url・JSON-LDは直下URLを使い、言語変更後は言語別URLを使う。
+
+## 2026-11-21 コンテンツ管理
+
+コンテンツの編集元を `src/data/*.yaml` に変更。

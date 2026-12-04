@@ -3,6 +3,7 @@ import fs from "fs";
 import { fileURLToPath } from "url";
 import { defineConfig } from "vite";
 import { runInject, getWatchFiles, GENERATED_HTML } from "./scripts/inject-data.mjs";
+import { fetchLinkIcons } from "./scripts/fetch-link-icons.mjs";
 import {
   runOptimizeImages,
   mergeOptimizedImagesToDist,
@@ -34,9 +35,12 @@ const CLEAN_HTML = new Set(
 function injectDataPlugin() {
   return {
     name: "ogatomo-inject-data",
-    async config() {
-      // config runs for both dev and build, before either server or Rollup starts.
-      // Keeping image generation here avoids duplicate prebuild/buildStart work.
+    async config(_config, { command }) {
+      // Download favicons for the production artifact; dev uses configured local fallbacks.
+      if (command === "build") {
+        const linkIcons = await fetchLinkIcons();
+        runInject({ linkIcons });
+      }
       await runOptimizeImages();
     },
     configureServer(server) {
@@ -160,6 +164,7 @@ function injectDataPlugin() {
             // into assets/ by using /images/… in source HTML).
             html = html.replaceAll("../assets/", "./assets/");
             html = html.replaceAll("../images/", "./images/");
+            html = html.replace(/(src|href)="\/link-icons\//g, '$1="./link-icons/');
             // Keep root-absolute /images/… as ./images/… (do not touch https://…/images/)
             html = html.replace(
               /(src|srcset|href)="\/images\//g,
@@ -179,6 +184,10 @@ function injectDataPlugin() {
       }
       // public/ originals already in dist; add AVIF/WebP from .tmp only
       mergeOptimizedImagesToDist(dist);
+      const linkIcons = path.join(TMP, "link-icons");
+      if (fs.existsSync(linkIcons)) {
+        fs.cpSync(linkIcons, path.join(dist, "link-icons"), { recursive: true });
+      }
       await stripImageMetadataFromDist(dist);
       await generateReservedRoutes(dist);
     },

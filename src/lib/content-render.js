@@ -66,6 +66,7 @@ const TYPE_BADGE = {
 };
 
 const KIND_CLASS = {
+  achievement: "bg-tertiary text-secondary",
   award: "bg-primary text-on-primary",
   qualification: "bg-green text-on-green",
   media: "bg-light text-on-light",
@@ -237,11 +238,14 @@ export function renderWorksList(works, locale) {
 export function renderLinks(links, locale) {
   return links
     .map((item) => {
+      const renderIcon = (src, className) => `<img src="${escapeHtml(src)}" alt="" aria-hidden="true" width="20" height="20" loading="lazy" referrerpolicy="no-referrer" class="link-icon h-5 w-5 shrink-0 object-contain ${className}" />`;
       return `
 <a href="${escapeHtml(item.url)}" target="_blank" rel="me noopener noreferrer"
    class="content-card--link">
-  <span>${escapeHtml(L(item.title, locale))}</span>
-  <span class="text-primary" aria-hidden="true">→</span>
+  ${item.icon ? renderIcon(item.icon, item.darkIcon ? "link-icon--light" : "link-icon--auto") : ""}
+  ${item.darkIcon ? renderIcon(item.darkIcon, "link-icon--dark") : ""}
+  <span class="min-w-0 flex-1 break-words">${escapeHtml(L(item.title, locale))}</span>
+  <span class="shrink-0 text-primary" aria-hidden="true">→</span>
 </a>`.trim();
     })
     .join("\n");
@@ -337,8 +341,8 @@ function resolveLdLocale(value, locale) {
 }
 
 /**
- * Person JSON-LD from src/data/person.json (single source of truth).
- * @param {object} person - parsed person.json
+ * Person JSON-LD from src/data/person.yaml (single source of truth).
+ * @param {object} person - parsed person.yaml
  * @param {string} locale - ja | en
  * @param {string} pageCanonical - full page URL for mainEntityOfPage
  */

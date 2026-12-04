@@ -107,6 +107,7 @@
         "detail": "詳しく見る →",
         "kind": {
             "award": "受賞",
+            "achievement": "実績",
             "qualification": "資格",
             "media": "メディア",
             "event": "イベント"

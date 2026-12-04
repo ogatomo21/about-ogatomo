@@ -5,7 +5,7 @@
 ## 概要
 
 - **Vite 6** + **Tailwind CSS v3** による静的サイト
-- Works / Links などは `src/data/*.json` で管理し、**ビルド時に HTML へ埋め込み**（実行時 CMS/API なし）
+- プロフィールや制作物などは `src/data/*.yaml` で管理し、HTML をビルド時に生成
 - 日英対応（`src/i18n/`）。ページ内の言語切替はリロードなし
 - `main` への push で Cloudflare Pages がテストと本番ビルドを実行し、`dist/` を配信
 
@@ -25,11 +25,12 @@ npm run preview  # ビルド結果の確認
 
 | 内容 | 編集先 |
 |------|--------|
-| 制作物 | `src/data/works.json` |
-| リンク | `src/data/links.json` |
-| スキル | `src/data/skills.json` |
-| 経歴 | `src/data/career.json` |
-| イベント・受賞 | `src/data/events.json` |
+| プロフィールの構造化データ | `src/data/person.yaml` |
+| 制作物 | `src/data/works.yaml` |
+| リンク | `src/data/links.yaml` |
+| スキル | `src/data/skills.yaml` |
+| 経歴 | `src/data/career.yaml` |
+| イベント・受賞 | `src/data/events.yaml` |
 | UI 文言（日英） | `src/i18n/ja.json` / `en.json` |
 | レイアウト | `src/index.html` |
 | スタイル | `src/css/main.css` / Tailwind クラス |
