@@ -43,4 +43,6 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url><loc>https://ogtm.dev/terms</loc></url>
+  <url><loc>https://ogtm.dev/privacy-policy</loc></url>
 </urlset>

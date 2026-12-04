@@ -36,6 +36,8 @@ const LOCALES = ["ja", "en"];
 const SITE = "https://ogtm.dev";
 
 const GENERATED_HTML = [
+  "terms.html",
+  "privacy-policy.html",
   "index.html",
   "index.ja.html",
   "index.en.html",
@@ -146,6 +148,8 @@ function getWatchFiles() {
     .filter((name) => name.endsWith(".json"))
     .map((name) => path.join(I18N, name));
   return [
+    path.join(SRC, "terms.html"),
+    path.join(SRC, "privacy-policy.html"),
     path.join(SRC, "index.html"),
     path.join(SRC, "works.html"),
     path.join(SRC, "404.html"),
@@ -190,6 +194,9 @@ function runInject(opts = {}) {
   const notFoundSrc = fs.readFileSync(path.join(SRC, "404.html"), "utf8");
 
   let anyChanged = writeIfChanged(path.join(OUT, "content.json"), JSON.stringify(projectData));
+  for (const name of ["terms.html", "privacy-policy.html"]) {
+    anyChanged = writeIfChanged(path.join(OUT, name), fs.readFileSync(path.join(SRC, name), "utf8")) || anyChanged;
+  }
   let default404Page = "";
   let defaultIndexPage = "";
   const counts = [];

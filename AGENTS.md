@@ -181,7 +181,7 @@ about-ogatomo/
 - 切替: リロードなし（`i18n-runtime.js`）。辞書・data・`content-render` をバンドル（辞書二重持ちは意図的）
 - プレースホルダ: `{{key}}` / `{{{raw}}}` + `data-i18n` / `data-i18n-attr`
 
-自己紹介リード（ja）: 「プログラミングとテクノロジーが好きな14歳。Webアプリの制作や、初心者にも分かりやすいテック記事の執筆をしています。」  
+自己紹介リード（ja）: 「プログラミングとテクノロジーが好きな15歳。Webアプリの制作や、初心者にも分かりやすいテック記事の執筆をしています。」  
 （JSON-LD の `description.ja` と同じ文を正とする）
 
 `index.html` inject マーカー:
@@ -283,7 +283,7 @@ HTML に JSON-LD を直書きしない。`#json-ld-person` に inject / 言語�
 |------|-----|
 | 氏名 | Tomoya Ogawa / 小川 智也 |
 | 生年月日 | 2011-10-10 |
-| 学年（2026-07 時点） | 中学3年生（14歳） |
+| 学年（2026-12 時点） | 中学3年生（15歳） |
 | 所在 | Toyonaka, Osaka, Japan |
 | 事業 | OgaTomo Systems（2023-07-20 設立） |
 | ブログ | https://ogatomo.net |
