@@ -166,9 +166,10 @@ function applyLanguageCore(locale, { updateUrl = true } = {}) {
     );
   } else if (pageKind === "terms" || pageKind === "privacy") {
     const policy = dict[pageKind];
-    document.title = policy.pageTitle;
+    const title = policy.pageTitle + " | about.ogatomo";
+    document.title = title;
     setMeta('meta[name="description"]', "content", policy.pageDescription);
-    for (const [name, value] of [["title", policy.pageTitle], ["description", policy.pageDescription]]) {
+    for (const [name, value] of [["title", title], ["description", policy.pageDescription]]) {
       setMeta(`meta[property="og:${name}"]`, "content", value);
       setMeta(`meta[name="twitter:${name}"]`, "content", value);
     }

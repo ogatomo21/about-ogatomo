@@ -4,9 +4,9 @@
     "htmlLang": "en",
     "dir": "ltr",
     "meta": {
-        "title": "about.ogatomo | Tomoya Ogawa",
+        "title": "Tomoya Ogawa | about.ogatomo",
         "description": "This is the portfolio of Tomoya Ogawa, a 9th-grade programmer and blogger. It introduces his profile, background, projects, and skills.",
-        "ogTitle": "about.ogatomo | Tomoya Ogawa",
+        "ogTitle": "Tomoya Ogawa | about.ogatomo",
         "ogDescription": "The portfolio of Tomoya Ogawa, a 9th-grade programmer and blogger. It summarizes his profile, projects, and background.",
         "twitterDescription": "The portfolio of Tomoya Ogawa, a 9th-grade programmer and blogger."
     },
@@ -34,7 +34,7 @@
     },
     "hero": {
         "aria": "Hero",
-        "kicker": "about.ogatomo | PORTFOLIO",
+        "kicker": "PORTFOLIO | about.ogatomo",
         "nameEn": "Tomoya Ogawa",
         "nameJa": "小川 智也",
         "tagline": "Programmer / Blogger / Student",

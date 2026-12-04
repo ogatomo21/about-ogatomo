@@ -4,9 +4,9 @@
     "htmlLang": "ja",
     "dir": "ltr",
     "meta": {
-        "title": "about.ogatomo | 小川 智也 (Tomoya Ogawa)",
+        "title": "小川 智也 (Tomoya Ogawa) | about.ogatomo",
         "description": "中学3年生のプログラマー・ブロガーである小川智也（Tomoya Ogawa）のポートフォリオです。プロフィール、経歴、制作物、スキルなどを紹介しています。",
-        "ogTitle": "about.ogatomo | 小川 智也",
+        "ogTitle": "小川 智也 | about.ogatomo",
         "ogDescription": "中学3年生のプログラマー・ブロガー、小川智也のポートフォリオです。プロフィールや制作物、経歴などをまとめています。",
         "twitterDescription": "中学3年生のプログラマー・ブロガー、小川智也のポートフォリオです。"
     },
@@ -34,7 +34,7 @@
     },
     "hero": {
         "aria": "ヒーロー",
-        "kicker": "about.ogatomo | PORTFOLIO",
+        "kicker": "PORTFOLIO | about.ogatomo",
         "nameEn": "Tomoya Ogawa",
         "nameJa": "小川 智也",
         "tagline": "Programmer / Blogger / Student",
