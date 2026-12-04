@@ -23,9 +23,11 @@ export async function fetchLinkIcons() {
         throw new Error(`HTTP ${response.status}`);
       }
       const data = Buffer.from(await response.arrayBuffer());
-      if (data.length < 6 || data.length > 512 * 1024 || data.readUInt32LE(0) !== 0x00010000) throw new Error("invalid ICO");
-      fs.writeFileSync(path.join(OUT, `${filename}.ico`), data);
-      icons[host] = `/link-icons/${filename}.ico`;
+      const ext = data.subarray(0, 8).toString("hex") === "89504e470d0a1a0a" ? "png"
+        : data.length >= 6 && data.readUInt32LE(0) === 0x00010000 ? "ico" : null;
+      if (!ext || data.length > 512 * 1024) throw new Error("invalid icon");
+      fs.writeFileSync(path.join(OUT, `${filename}.${ext}`), data);
+      icons[host] = `/link-icons/${filename}.${ext}`;
     } catch (error) {
       console.warn(`[link-icons] ${host}: ${error.message}; omitting icon`);
     }

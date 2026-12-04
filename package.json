@@ -15,19 +15,15 @@
     "clean": "node -e \"const fs=require('fs');const path=require('path');const root=process.cwd();['dist','.tmp'].forEach(d=>{try{fs.rmSync(path.join(root,d),{recursive:true,force:true})}catch(e){}})\""
   },
   "engines": {
-    "node": ">=20.9.0"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "devDependencies": {
     "autoprefixer": "^10.7.1",
     "postcss": "^8.5.34",
     "sharp": "^0.35.6",
     "tailwindcss": "^3.4.17",
-<<<<<<< HEAD
-    "vite": "^8.3.5",
+    "vite": "^8.4.0",
     "yaml": "^2.9.1"
-=======
-    "vite": "^8.4.0"
->>>>>>> 5b73af94c27a08d82be6fa1483cd58784c22d566
   },
   "type": "module"
 }
