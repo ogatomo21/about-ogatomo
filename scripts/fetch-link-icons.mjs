@@ -16,7 +16,9 @@ export async function fetchLinkIcons() {
   await Promise.all(hosts.map(async (host) => {
     const filename = host.replace(/[^a-z0-9.-]/gi, "_");
     try {
-      const response = await fetch(`https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`, {
+      const response = await fetch(host === "instagram.com"
+        ? "https://www.google.com/s2/favicons?domain=instagram.com&sz=64"
+        : `https://icons.duckduckgo.com/ip3/${encodeURIComponent(host)}.ico`, {
         signal: AbortSignal.timeout(10000),
       });
       if (!response.ok || !response.headers.get("content-type")?.startsWith("image/")) {

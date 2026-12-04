@@ -132,5 +132,25 @@
         "heading": "Page not found",
         "body": "The page you are looking for may have moved or been removed. Try starting from the home page.",
         "home": "Back to home"
+    },
+    "terms": {
+        "pageTitle": "Terms of Use",
+        "pageDescription": "These terms cover browsing ogtm.dev and using its short links.",
+        "heading1": "Site content",
+        "body1": "This site presents Tomoya Ogawa’s profile and projects. The information may change. Refer to each project’s distribution page or repository for its terms of use.",
+        "heading2": "Short links and external sites",
+        "body2": "Short links may redirect to external pages. Check the destination site for its content and terms of use.",
+        "heading3": "Contact",
+        "body3": "Use the form below for questions about content or links on this site."
+    },
+    "privacy": {
+        "pageTitle": "Privacy Policy",
+        "pageDescription": "This policy explains how ogtm.dev handles display preferences and measures short link usage.",
+        "heading1": "Display preferences",
+        "body1": "Your language and theme preferences are stored in your browser’s local storage. To clear them, delete the site data for ogtm.dev in your browser settings.",
+        "heading2": "Short link analytics",
+        "body2": "When a short link redirects you, the site sends the link identifier and a count of one to Cloudflare Analytics Engine to measure usage. The fields the site sends for this measurement do not include your name or email address.",
+        "heading3": "External sites and contact",
+        "body3": "Linked sites and the contact form are subject to their own privacy policies. Use the form below for questions about this policy."
     }
 }

@@ -66,12 +66,13 @@ function applyDict(template, dict, locale, page = "index", person = null) {
   const flat = flatten(dict);
 
   const publicBase =
-    page === "root" ? "" : page === "works" ? `works.${locale}` : page === "404" ? `404.${locale}` : `index.${locale}`;
+    ["terms", "privacy-policy"].includes(page) ? page : page === "root" ? "" : page === "works" ? `works.${locale}` : page === "404" ? `404.${locale}` : `index.${locale}`;
   const pathJa =
     page === "works" ? "works.ja" : page === "404" ? "404.ja" : "index.ja";
   const pathEn =
     page === "works" ? "works.en" : page === "404" ? "404.en" : "index.en";
 
+  flat["page.policy"] = page === "privacy-policy" ? "privacy" : page;
   flat["page.locale"] = locale;
   flat["page.htmlLang"] = dict.htmlLang || locale;
   flat["page.ogLocale"] = dict.locale || locale;
@@ -148,6 +149,7 @@ function getWatchFiles() {
     .filter((name) => name.endsWith(".json"))
     .map((name) => path.join(I18N, name));
   return [
+    path.join(SRC, "policy.html"),
     path.join(SRC, "terms.html"),
     path.join(SRC, "privacy-policy.html"),
     path.join(SRC, "index.html"),
@@ -195,7 +197,14 @@ function runInject(opts = {}) {
 
   let anyChanged = writeIfChanged(path.join(OUT, "content.json"), JSON.stringify(projectData));
   for (const name of ["terms.html", "privacy-policy.html"]) {
-    anyChanged = writeIfChanged(path.join(OUT, name), fs.readFileSync(path.join(SRC, name), "utf8")) || anyChanged;
+    const page = name.slice(0, -5);
+    const dict = readDict("ja");
+    dict.policy = dict[page === "terms" ? "terms" : "privacy"];
+    const template = fs.readFileSync(path.join(SRC, "policy.html"), "utf8");
+    const content = fs.readFileSync(path.join(SRC, name), "utf8");
+    const html = applyDict(injectMarkers(template, { policy: content }), dict, "ja", page);
+    assertResolved(html, name);
+    anyChanged = writeIfChanged(path.join(OUT, name), html) || anyChanged;
   }
   let default404Page = "";
   let defaultIndexPage = "";
