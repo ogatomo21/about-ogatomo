@@ -151,6 +151,9 @@
         "heading2": "Short link analytics",
         "body2": "When a short link redirects you, the site sends the link identifier and a count of one to Cloudflare Analytics Engine to measure usage. The fields the site sends for this measurement do not include your name or email address.",
         "heading3": "External sites and contact",
-        "body3": "Linked sites and the contact form are subject to their own privacy policies. Use the form below for questions about this policy."
+        "body3": "Linked sites and the contact form are subject to their own privacy policies. Use the form below for questions about this policy.",
+        "gaHeading": "Google Analytics 4 (GA4)",
+        "gaBody": "This site uses Google Analytics 4 (GA4) to understand how visitors use the site. See the link below for information about how Google handles data.",
+        "gaLink": "How Google uses data"
     }
 }
