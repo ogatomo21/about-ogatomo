@@ -1016,3 +1016,128 @@ html.theme-switching footer {
     white-space: nowrap;
   }
 }
+
+/* Keep the page width when opening a modal. */
+html {
+  scrollbar-gutter: stable;
+}
+
+html.card-detail-open {
+  overflow: hidden;
+}
+
+.media-card[aria-haspopup="dialog"] {
+  cursor: pointer;
+}
+
+.media-card--detail-open {
+  visibility: hidden;
+}
+
+.card-detail {
+  width: min(42rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgb(var(--c-text));
+  overflow: visible;
+  transform-style: preserve-3d;
+}
+
+.card-detail::backdrop {
+  background: rgb(9 13 22 / 0.66);
+  transition: background-color 0.24s ease;
+}
+
+.card-detail--closing::backdrop {
+  background: transparent;
+}
+
+.card-detail__front,
+.card-detail__back {
+  border-radius: 1.25rem;
+  background: rgb(var(--c-surface));
+  box-shadow: var(--shadow-card-hover);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-detail__front,
+.card-detail__back {
+  overflow: hidden;
+}
+
+.card-detail__content {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+}
+
+.card-detail__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  @apply inline-flex min-h-11 items-center justify-center rounded-full border border-border bg-surface px-4 text-sm font-semibold text-text shadow-md transition-colors hover:bg-tertiary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+}
+
+.card-detail__back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  pointer-events: none;
+}
+
+.card-detail__image {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: min(17rem, 38vh);
+}
+
+.card-detail__image picture,
+.card-detail__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card-detail__image img {
+  object-fit: cover;
+}
+
+.card-detail__body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  overflow-wrap: anywhere;
+}
+
+.card-detail__body h2 {
+  margin: 0.6rem 0;
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.card-detail__description {
+  line-height: 1.65;
+  white-space: pre-line;
+}
+
+.card-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.card-detail__actions [hidden] {
+  display: none;
+}

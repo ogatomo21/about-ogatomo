@@ -1,3 +1,4 @@
+import { initCardDetails, prepareCardDetails } from "./card-details.js";
 import { needsWhiteIconBackground } from "../lib/icon-contrast.js";
 import "../css/main.css";
 import { getCurrentLang, getDict, initLangMenu } from "./i18n-runtime.js";
@@ -398,7 +399,8 @@ function initCardSliders() {
       if (manualPaused || hovered || pointerActive || prefersReducedMotion() || document.hidden) return;
       if (track.querySelectorAll(".card-slider-item").length < 2) return;
       timerId = window.setInterval(() => {
-        if (!manualPaused && !hovered && !pointerActive && !document.hidden) go(1);
+        if (!manualPaused && !hovered && !pointerActive && !document.hidden &&
+            !document.documentElement.classList.contains("card-detail-open")) go(1);
       }, intervalMs);
     }
 
@@ -552,6 +554,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initYear();
   initSiteHeader();
   initScrollToAbout();
+  initCardDetails();
   const cardText = new ResizeObserver((entries) => {
     for (const { target, contentRect } of entries) {
       const style = getComputedStyle(target);
@@ -570,6 +573,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
   const refreshCards = () => {
+    prepareCardDetails();
     cardText.disconnect();
     document.querySelectorAll(".media-card__title, .media-card__desc").forEach((text) => cardText.observe(text));
     initCardSliders();

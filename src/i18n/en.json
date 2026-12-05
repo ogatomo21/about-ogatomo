@@ -155,5 +155,9 @@
         "gaHeading": "Google Analytics 4 (GA4)",
         "gaBody": "This site uses Google Analytics 4 (GA4) to understand how visitors use the site. See the link below for information about how Google handles data.",
         "gaLink": "How Google uses data"
+    },
+    "cardDetails": {
+        "close": "Close",
+        "openLink": "Open link"
     }
 }

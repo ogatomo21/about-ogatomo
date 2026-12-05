@@ -155,5 +155,9 @@
         "gaHeading": "Google Analytics 4（GA4）",
         "gaBody": "サイトの利用状況を把握するため、Google Analytics 4（GA4）を利用しています。Google によるデータの取り扱いについては、下記の案内をご確認ください。",
         "gaLink": "Google によるデータの取り扱い"
+    },
+    "cardDetails": {
+        "close": "閉じる",
+        "openLink": "リンク先を開く"
     }
 }
