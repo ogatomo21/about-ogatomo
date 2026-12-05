@@ -1,10 +1,19 @@
 {
   "name": "about-ogatomo",
-  "pages_build_output_dir": "./dist",
+  "main": "./worker.js",
   "compatibility_date": "2026-10-01",
-  "vars": {
-    "CF_ACCOUNT_ID": "7deb8908d9fd03e15aa7da3c9afc3f32",
-    "LINKS_DATABASE_ID": "3dc7633d-29ab-4a91-85c5-e3b61951d1d5"
+  "workers_dev": true,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/images/*",
+      "!/link-icons/*"
+    ]
   },
   "d1_databases": [
     {
@@ -20,26 +29,11 @@
       "dataset": "about_links_production"
     }
   ],
-  "env": {
-    "preview": {
-      "vars": {
-        "CF_ACCOUNT_ID": "7deb8908d9fd03e15aa7da3c9afc3f32",
-        "LINKS_DATABASE_ID": "698accd1-32de-493d-b482-9149842199d8"
-      },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "about-links-staging",
-          "database_id": "698accd1-32de-493d-b482-9149842199d8",
-          "migrations_dir": "migrations"
-        }
-      ],
-      "analytics_engine_datasets": [
-        {
-          "binding": "LINK_ANALYTICS",
-          "dataset": "about_links_staging"
-        }
-      ]
+  "account_id": "7deb8908d9fd03e15aa7da3c9afc3f32",
+  "routes": [
+    {
+      "pattern": "ogtm.dev/*",
+      "zone_name": "ogtm.dev"
     }
-  }
+  ]
 }

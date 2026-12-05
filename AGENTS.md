@@ -385,4 +385,4 @@ HTML に JSON-LD を直書きしない。`#json-ld-person` に inject / 言語�
 
 ## 2026-12-04 Workers Static Assets への移行
 
-本番は Worker の `ogtm.dev/*` Route で配信する。`npm run build` で `dist/` を生成し、`wrangler deploy --config wrangler.worker.jsonc` で反映する。デプロイ前に既存 D1 の短縮 ID と `dist/reserved-routes.json` の衝突を確認する。短縮リンクは従来の D1 と Analytics Engine を使う。切り戻すときは Worker Route を外し、既存の Pages に戻す。
+本番は Worker の `ogtm.dev/*` Route で配信する。Workers の設定は `wrangler.jsonc`、旧 Pages の設定は `wrangler.pages.jsonc` に置く。`npm run build` で `dist/` を生成し、`wrangler deploy` で反映する。デプロイ前に既存 D1 の短縮 ID と `dist/reserved-routes.json` の衝突を確認する。短縮リンクは従来の D1 と Analytics Engine を使う。切り戻すときは Worker Route を外し、既存の Pages に戻す。
