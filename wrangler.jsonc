@@ -35,5 +35,20 @@
       "pattern": "ogtm.dev/*",
       "zone_name": "ogtm.dev"
     }
-  ]
+  ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "about-links-preview",
+        "database_id": "a3294eca-da0a-4dac-a9e4-a9d47f417af6"
+      }
+    ],
+    "analytics_engine_datasets": [
+      {
+        "binding": "LINK_ANALYTICS",
+        "dataset": "about_links_preview"
+      }
+    ]
+  }
 }
