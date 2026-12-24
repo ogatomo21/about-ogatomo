@@ -93,8 +93,8 @@ function validateImage(value, field, errors) {
     : normalized.startsWith("works/")
       ? normalized
       : path.join("works", normalized);
-  const source = path.resolve(ROOT, "public", "images", relative);
-  const publicImages = path.resolve(ROOT, "public", "images");
+  const source = path.resolve(ROOT, ".tmp", "public", "images", relative);
+  const publicImages = path.resolve(ROOT, ".tmp", "public", "images");
   if (!source.startsWith(`${publicImages}${path.sep}`) || !fs.existsSync(source)) {
     errors.push(`${field}: source image not found (${value})`);
   }

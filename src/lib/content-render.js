@@ -87,7 +87,7 @@ export const CARD_IMAGE_MOBILE_WIDTH = 480;
  */
 const DEFAULT_CARD_IMAGE = "/images/header.jpg";
 
-/** Card images (works + events) all live under public/images/works/ */
+/** Card images (works + events) all live under /images/works/ */
 const CARD_IMAGE_DIR = "/images/works/";
 
 function isRemoteOrDataUrl(src) {
@@ -101,7 +101,7 @@ function isRemoteOrDataUrl(src) {
  * - `ringee.jpg` → `/images/works/ringee.jpg`（制作物・イベント共通）
  * - `/images/...` or `./images/...` → そのまま正規化
  */
-function resolveImage(item) {
+export function resolveImage(item) {
   const raw = item.image || "";
   const src = typeof raw === "string" ? raw.trim() : "";
   if (!src) return DEFAULT_CARD_IMAGE;
@@ -113,7 +113,7 @@ function resolveImage(item) {
     if (/^works\//i.test(src)) return `/images/${src}`;
     return `/${src}`;
   }
-  // Bare filename → public/images/works/
+  // Bare filename → /images/works/
   return `${CARD_IMAGE_DIR}${src}`;
 }
 

@@ -24,14 +24,14 @@
 
 ```
 src/data/*.yaml  +  src/i18n/*.json  +  src/*.html   ← 編集する正
-public/images/**/*.{png,jpg,jpeg,webp}               ← 画像ソースのみ（派生は書かない）
+../about-ogatomo-images/images/**/*.{png,jpg,jpeg,webp}               ← 画像ソースのみ（派生は書かない）
         │
         ▼
  scripts/optimize-images.mjs  →  .tmp/images/** に .webp / .avif + SHA-256 manifest
  scripts/inject-data.mjs      →  .tmp/*.html、.tmp/content.json
         │
         ▼
- Vite（public コピー + HTML を dist/.tmp 経由でビルド）
+ Vite（.tmp/public コピー + HTML を dist/.tmp 経由でビルド）
         │  closeBundle: HTML を dist 直下へ / 画像パス正規化
         │              .tmp/images を dist/images へマージ（public にある同名は上書きしない）
         ▼
@@ -58,7 +58,7 @@ public/images/**/*.{png,jpg,jpeg,webp}               ← 画像ソースのみ�
 
 | コマンド | 内容 |
 |----------|------|
-| `npm run images` | `public/images` → `.tmp/images` にWebP/AVIF（SHA-256で変更分のみ、`--force`で全再生成） |
+| `npm run images` | `../about-ogatomo-images/images` → `.tmp/images` にWebP/AVIF（SHA-256で変更分のみ、`--force`で全再生成） |
 | `npm run inject` | YAML と翻訳辞書から HTML と言語切替用データを生成 |
 | `npm run build` | validate + images + inject + `vite build` → `dist/` + 成果物検査 |
 | `npm run ci` | `npm test` + `npm run build`（ローカル / GitHub Actions用） |
@@ -115,7 +115,7 @@ about-ogatomo/
 └── LICENSE
 ```
 
-`.tmp/`・`dist/`・`node_modules/` は git 管理外。編集は常に `src/` と `public/images`（ソース画像）。
+`.tmp/`・`dist/`・`node_modules/` は git 管理外。編集は常に `src/` と `../about-ogatomo-images/images`（ソース画像）。
 
 ---
 
@@ -200,20 +200,20 @@ about-ogatomo/
 
 | 役割 | 場所 |
 |------|------|
-| ソース（人が置く） | `public/images/`（カードは `works/` のみ。`events/` フォルダは廃止） |
+| ソース（人が置く） | `../about-ogatomo-images/images/`（カードは `works/` のみ。`events/` フォルダは廃止） |
 | 派生 AVIF/WebP | **`.tmp/images/` のみ**（public に書かない） |
-| 本番配信 | `dist/images/` = public コピー + `.tmp` マージ |
+| 本番配信 | `dist/images/` = .tmp/public コピー + `.tmp` マージ |
 
 - ツール: `scripts/optimize-images.mjs` + **sharp**
-- 配信成果物は元形式・OGPも含めてEXIF/XMP/IPTCを除去する。`public/images` のソースは変更せず、`dist` のコピーだけを処理する。向き情報は自動回転で画素に反映してから除去し、派生画像にも自動回転を適用する。JPEGの配信用コピーは品質100で再エンコードする。メタデータ残存は成果物検査でビルドを失敗させる。
+- 原本は非公開の隣接リポジトリで管理する。scripts/prepare-images.mjs が参照する画像だけを一時領域にコピーし、向き補正と EXIF/XMP/IPTC 除去後に .tmp/public/images へ出力する。dist でも除去と検査を行う。取得手順と CI の代替画像については README.md を参照。
 - カード HTML: `<picture>` で AVIF → WebP → 元ファイル `<img>`。モバイルは `-480` と元解像度の密度候補、PCは元解像度派生を使う
 - 実寸より大きい `960w` / `1600w` descriptor は生成しない。OGP画像は元PNGだけを使い派生対象外
 - 外部 `https://` 画像はそのまま `<img>`
 - ヒーロー解像度・品質は **ソース `header.jpg` を差し替えて管理**（ビルドでヒーロー専用に再エンコード縮小しない）
 - `image` フィールド（works / events）:
-  - ファイル名のみ: `"foo.jpg"` → `public/images/works/foo.jpg`（制作物・イベント共通）
+  - ファイル名のみ: `"foo.jpg"` → `../about-ogatomo-images/images/works/foo.jpg`（制作物・イベント共通）
   - フルパス・URL も可
-  - **`public/images/events/` は廃止**（置かない）
+  - **`../about-ogatomo-images/images/events/` は廃止**（置かない）
 
 ---
 
@@ -247,7 +247,7 @@ HTML に JSON-LD を直書きしない。`#json-ld-person` に inject / 言語�
     ja: 制作物の説明
     en: Project description
   url: https://example.com/
-  image: filename.jpg # 任意。public/images/works/ に置く
+  image: filename.jpg # 任意。../about-ogatomo-images/images/works/ に置く
 ```
 
 `type` は `Application`、`Extension`、`Website`、`Library` のいずれか。日英共通のタイトル・説明は `title: 制作物名` のように文字列で書ける。数字だけの日付は引用符で囲む。
@@ -273,7 +273,7 @@ HTML に JSON-LD を直書きしない。`#json-ld-person` に inject / 言語�
   image: filename.jpg # 任意。制作物と同じ画像フォルダに置く
 ```
 
-`kind` は `award`（受賞）、`achievement`（実績）、`qualification`（資格）、`media`（メディア）、`event`（イベント）のいずれか。`image` は `public/images/works/` に置く。
+`kind` は `award`（受賞）、`achievement`（実績）、`qualification`（資格）、`media`（メディア）、`event`（イベント）のいずれか。`image` は `../about-ogatomo-images/images/works/` に置く。
 
 ---
 

@@ -4,14 +4,16 @@
   "private": true,
   "description": "Tomoya Ogawa (小川 智也) portfolio site — ogtm.dev",
   "scripts": {
-    "images": "node scripts/optimize-images.mjs",
-    "inject": "node scripts/inject-data.mjs",
-    "validate": "node scripts/validate-data.mjs",
-    "build": "vite build && node scripts/check-build.mjs",
-    "ci": "npm test && npm run build",
-    "dev": "vite",
+    "images:prepare": "node scripts/prepare-images.mjs",
+    "images": "node scripts/prepare-images.mjs && node scripts/optimize-images.mjs",
+    "inject": "node scripts/prepare-images.mjs && node scripts/inject-data.mjs",
+    "validate": "node scripts/prepare-images.mjs && node scripts/validate-data.mjs",
+    "build": "node scripts/prepare-images.mjs && vite build && node scripts/check-build.mjs",
+    "ci": "node scripts/prepare-images.mjs && npm run ci:prepared",
+    "ci:prepared": "node --test && vite build && node scripts/check-build.mjs",
+    "dev": "node scripts/prepare-images.mjs && vite",
     "preview": "vite preview",
-    "test": "node --test",
+    "test": "node scripts/prepare-images.mjs && node --test",
     "clean": "node -e \"const fs=require('fs');const path=require('path');const root=process.cwd();['dist','.tmp'].forEach(d=>{try{fs.rmSync(path.join(root,d),{recursive:true,force:true})}catch(e){}})\""
   },
   "engines": {
@@ -25,5 +27,8 @@
     "vite": "^8.4.4",
     "yaml": "^2.9.1"
   },
-  "type": "module"
+  "type": "module",
+  "overrides": {
+    "postcss-selector-parser": "6.1.6"
+  }
 }

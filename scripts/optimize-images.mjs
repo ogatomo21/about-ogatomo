@@ -1,7 +1,7 @@
 /**
  * Image derivatives for <picture> (AVIF / WebP).
  *
- * Source (never written): public/images/**
+ * Source (sanitized): .tmp/public/images/**
  * Output only:           .tmp/images/** + .tmp/image-manifest.json
  *
  *  - png/jpg/jpeg → .tmp/.../name.webp + .tmp/.../name.avif
@@ -21,7 +21,7 @@ import { CARD_IMAGE_MOBILE_WIDTH } from "../src/lib/content-render.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
-const SRC_DIR = path.join(ROOT, "public", "images");
+const SRC_DIR = path.join(ROOT, ".tmp", "public", "images");
 const OUT_DIR = path.join(ROOT, ".tmp", "images");
 const MANIFEST_PATH = path.join(ROOT, ".tmp", "image-manifest.json");
 
@@ -54,7 +54,7 @@ function ensureDir(filePath) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
 }
 
-/** Map public/images/foo.jpg → .tmp/images/foo.webp */
+/** Map .tmp/public/images/foo.jpg → .tmp/images/foo.webp */
 function outPathFor(srcFile, newExt) {
   const rel = path.relative(SRC_DIR, srcFile);
   const base = rel.slice(0, -path.extname(rel).length);

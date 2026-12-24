@@ -11,10 +11,10 @@ import {
   resolveTmpImage,
 } from "./scripts/optimize-images.mjs";
 
+import { prepareImages, localImages } from "./scripts/prepare-images.mjs";
 import { generateReservedRoutes } from "./scripts/reserved-routes.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const TMP = path.resolve(__dirname, ".tmp");
-const PUBLIC_IMAGES = path.resolve(__dirname, "public", "images");
 
 const IMAGE_MIME = {
   ".avif": "image/avif",
@@ -52,7 +52,7 @@ function injectDataPlugin() {
           return next();
         }
         // Prefer real files in public/ if present
-        const publicRoot = path.resolve(__dirname, "public");
+        const publicRoot = path.join(TMP, "public");
         const pubFile = path.resolve(publicRoot, pathname.replace(/^\/+/, ""));
         if (
           pubFile.startsWith(`${publicRoot}${path.sep}`) &&
@@ -103,22 +103,26 @@ function injectDataPlugin() {
       for (const file of watched) {
         server.watcher.add(file);
       }
-      if (fs.existsSync(PUBLIC_IMAGES)) {
-        server.watcher.add(PUBLIC_IMAGES);
+      if (fs.existsSync(localImages)) {
+        server.watcher.add(localImages);
       }
 
+      let pending = Promise.resolve();
       const onChange = (file) => {
         const resolved = path.resolve(file);
         const norm = resolved.replace(/\\/g, "/");
         if (norm.includes("/.tmp/")) return;
 
         const isImage =
-          norm.includes("/public/images/") &&
+          resolved.startsWith(localImages + path.sep) &&
           /\.(png|jpe?g|webp|gif)$/i.test(norm);
-        if (isImage) {
-          void runOptimizeImages().then(() => {
+        if (isImage || /\/src\/data\/(works|events)\.yaml$/.test(norm) || norm.includes("/public/")) {
+          pending = pending.then(async () => {
+            await prepareImages();
+            await runOptimizeImages();
+            runInject();
             server.ws.send({ type: "full-reload" });
-          });
+          }).catch(err => server.config.logger.error(err.message));
           return;
         }
 
@@ -135,6 +139,7 @@ function injectDataPlugin() {
 
       server.watcher.on("change", onChange);
       server.watcher.on("add", onChange);
+      server.watcher.on("unlink", onChange);
     },
     configurePreviewServer(server) {
       // Vite preview does not apply Cloudflare Pages clean-URL routing itself.
@@ -182,7 +187,7 @@ function injectDataPlugin() {
         }
         fs.rmSync(distTmp, { recursive: true, force: true });
       }
-      // public/ originals already in dist; add AVIF/WebP from .tmp only
+      // sanitized copies already in dist; add AVIF/WebP from .tmp only
       mergeOptimizedImagesToDist(dist);
       const linkIcons = path.join(TMP, "link-icons");
       if (fs.existsSync(linkIcons)) {
@@ -212,7 +217,7 @@ export default defineConfig({
   // Relative asset URLs so dist works under a subdirectory (and file:// / nested hosts)
   base: "./",
   plugins: [injectDataPlugin()],
-  publicDir: "public",
+  publicDir: ".tmp/public",
   server: {
     host: "0.0.0.0",
     port: 8080,
