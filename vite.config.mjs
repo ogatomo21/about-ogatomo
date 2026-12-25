@@ -1,3 +1,4 @@
+import { activityResponse } from "./src/lib/github-activity.js";
 import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
@@ -44,6 +45,12 @@ function injectDataPlugin() {
       await runOptimizeImages();
     },
     configureServer(server) {
+      server.middlewares.use("/api/github-activity", async (req, res) => {
+        if (req.method !== "GET") return res.writeHead(405).end();
+        const response = await activityResponse();
+        res.writeHead(response.status, Object.fromEntries(response.headers));
+        res.end(await response.text());
+      });
       // Optimized AVIF/WebP live only under .tmp/images (not public/)
       server.middlewares.use((req, res, next) => {
         const url = req.url || "";

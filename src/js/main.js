@@ -1,3 +1,4 @@
+import { mountActivity } from "./activity.js";
 import { initCardDetails, prepareCardDetails } from "./card-details.js";
 import { needsWhiteIconBackground } from "../lib/icon-contrast.js";
 import "../css/main.css";
@@ -307,6 +308,7 @@ function initSiteHeader() {
   });
 
   initHeaderMenu();
+  if (header.querySelector(".header-tools")) mountActivity(header);
 }
 
 /** Tear down previous slider timers/listeners by cloning roots is heavy — track cleanups. */
